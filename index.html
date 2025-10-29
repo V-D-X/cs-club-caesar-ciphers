@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caesar Cipher Spells</title>
+  <style>
+    /* Magic theme! */
+    :root {
+      --bg: #0c1022;
+      --panel: #151a34;
+      --panel2: #1b2146;
+      --text: #fff9ed;
+      --muted: #c8c6ff;
+      --accent: #fbbf24;
+      --accent2: #c084fc;
+      --ok: #34d399;
+      --danger: #ef4444;
+      --ring: rgba(251,191,36,.6);
+      --border: rgba(192,132,252,.25);
+      --panel-border: rgba(251,191,36,.22);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 8% -10%, #1a1f3d 0%, transparent 60%),
+        radial-gradient(900px 600px at 100% 0%, rgba(192,132,252,.10), transparent 60%),
+        radial-gradient(1200px 700px at 30% 120%, rgba(251,191,36,.08), transparent 60%),
+        linear-gradient(180deg, rgba(251,191,36,.05), rgba(192,132,252,.04)),
+        var(--bg);
+    }
+    .wrap{ width:min(96vw, 1600px); margin:40px auto; padding:16px; box-sizing:border-box; }
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+    h1{margin:0;font-size:28px;letter-spacing:.3px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--panel-border);
+      padding:16px;border-radius:16px;
+      box-shadow: 0 14px 44px rgba(192,132,252,.18), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .btn{cursor:pointer;border:1px solid var(--border);padding:10px 14px;border-radius:12px;background:#1f2650;color:var(--text);font-weight:700;transition:transform .04s, filter .15s}
+    .btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#f59e0b);color:#221607;border:none}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    textarea,input[type=text],input[type=number]{width:100%;padding:10px 12px;border-radius:12px;background:#0f1431;color:var(--text);border:1px solid var(--border);outline:none;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+    textarea{min-height:140px;resize:vertical;font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    textarea:focus,input:focus{outline:2px solid var(--ring);outline-offset:2px}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .small{font-size:14px}
+    .muted{color:var(--muted)}
+    .pill{padding:3px 10px;border-radius:999px;background:rgba(251,191,36,.12);border:1px solid var(--panel-border)}
+    .grid{display:grid;gap:16px} .grid-2{grid-template-columns:1fr} @media(min-width:980px){.grid-2{grid-template-columns:1fr 1fr}}
+    .mapping{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:8px;margin-top:8px}
+    .cell{display:flex;flex-direction:column;gap:6px;align-items:center}
+    .mapInput{width:100%;text-align:center;padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:#0b1130;color:var(--text)}
+    .mapInput::placeholder{color:var(--muted)}
+    .mapLabel{font-family:var(--mono);color:#ffe8a3}
+    .ok{color:var(--ok)} .danger{color:var(--danger)}
+    details summary{cursor:pointer}
+    footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+    ::selection{background: rgba(192,132,252,.35)}
+    /* starfield and aparkles */
+    /* global star drizzle */
+    body::before{
+      content:""; position:fixed; inset:0; pointer-events:none; opacity:.28; mix-blend-mode:screen; z-index:0;
+      background:
+        radial-gradient(1.2px 1.2px at 12% 18%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.2px 1.2px at 22% 72%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.2px 1.2px at 35% 28%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(1.2px 1.2px at 48% 64%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.2px 1.2px at 60% 22%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(1.2px 1.2px at 72% 78%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.2px 1.2px at 84% 36%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(1.2px 1.2px at 92% 58%, #fff9ed 60%, transparent 61%);
+      animation: drift 120s linear infinite;
+    }
+    header{position:relative;overflow:hidden}
+    header > * { position: relative; z-index: 1; }
+    header::before{
+      content:""; position:absolute; inset:-12% -8%; pointer-events:none; opacity:.95; mix-blend-mode:screen;
+      background:
+        radial-gradient(3px 3px at 8% 60%, #fff9ed 60%, transparent 61%),
+        radial-gradient(2.5px 2.5px at 18% 30%, #fff9ed 60%, transparent 61%),
+        radial-gradient(3px 3px at 28% 70%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(2.5px 2.5px at 42% 40%, #fff9ed 60%, transparent 61%),
+        radial-gradient(3px 3px at 56% 20%, #fff9ed 60%, transparent 61%),
+        radial-gradient(2.5px 2.5px at 64% 65%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(3px 3px at 76% 35%, #fff9ed 60%, transparent 61%),
+        radial-gradient(2.5px 2.5px at 88% 58%, #fff9ed 60%, transparent 61%),
+        radial-gradient(3px 3px at 92% 22%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(2px 2px at 12% 15%, #fff9ed 60%, transparent 61%),
+        radial-gradient(2px 2px at 32% 18%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(2px 2px at 66% 12%, #fff9ed 60%, transparent 61%),
+        radial-gradient(2px 2px at 72% 48%, #fff9ed 60%, transparent 61%),
+        radial-gradient(2px 2px at 84% 26%, #ffe8a3 60%, transparent 61%);
+      filter: drop-shadow(0 0 8px rgba(251,191,36,.45));
+      animation: twinkle 5.5s ease-in-out infinite alternate, drift 45s linear infinite;
+    }
+    header::after{
+      content:""; position:absolute; inset:-12% -8%; pointer-events:none; opacity:.6; mix-blend-mode:screen;
+      background:
+        radial-gradient(1.5px 1.5px at 6% 40%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 16% 22%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 24% 68%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 36% 32%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 48% 78%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 58% 18%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 70% 42%, #fff9ed 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 80% 66%, #ffe8a3 60%, transparent 61%),
+        radial-gradient(1.5px 1.5px at 90% 28%, #fff9ed 60%, transparent 61%);
+      animation: twinkle 7.5s ease-in-out infinite alternate-reverse, drift 65s linear infinite;
+    }
+    @keyframes twinkle{0%{opacity:.35;transform:translateY(0) scale(1)}50%{opacity:1;transform:translateY(-1px) scale(1.02)}100%{opacity:.5;transform:translateY(0) scale(1)}}
+
+    .btn.primary{position:relative;overflow:visible;box-shadow:0 6px 18px rgba(251,191,36,.18)}
+    .btn.primary:hover{box-shadow:0 10px 26px rgba(251,191,36,.28)}
+    .btn.primary::after{
+      content:"";position:absolute;inset:-6px;pointer-events:none;opacity:0;transform:scale(.9);
+      background:
+        radial-gradient(4px 4px at 14% 80%, rgba(251,191,36,.95) 40%, transparent 41%),
+        radial-gradient(3px 3px at 28% 40%, rgba(192,132,252,.95) 40%, transparent 41%),
+        radial-gradient(3.5px 3.5px at 46% 70%, rgba(251,191,36,.95) 40%, transparent 41%),
+        radial-gradient(3px 3px at 62% 30%, rgba(192,132,252,.95) 40%, transparent 41%),
+        radial-gradient(4px 4px at 78% 60%, rgba(251,191,36,.95) 40%, transparent 41%),
+        radial-gradient(3px 3px at 88% 25%, rgba(192,132,252,.95) 40%, transparent 41%);
+      filter: drop-shadow(0 0 6px rgba(251,191,36,.6));
+    }
+    .btn.primary:hover::after{animation: sparkle-burst 650ms ease-out forwards}
+    @keyframes sparkle-burst{0%{opacity:0;transform:scale(.6) rotate(0deg)}20%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(20deg)}}
+
+    @keyframes drift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-18px,-12px,0)}}
+
+    @media (prefers-reduced-motion: reduce){
+      body::before, body::after, header::before, header::after{animation:none;opacity:0}
+      .btn.primary:hover::after{animation:none;opacity:0}
+    }
+    /* Keep stars behind content and dim under cards */
+    .wrap { position: relative; z-index: 1; }
+    header::before, header::after { z-index: 0; }
+    .card { position: relative; }
+    .card::before { content:""; position:absolute; inset:0; border-radius:inherit; background:rgba(10,12,28,.68); z-index:0; pointer-events:none; }
+    .card > * { position: relative; z-index: 1; }
+
+    /* Shooting star */
+    body::after{
+      content:""; position:fixed; width:260px; height:2px; top:-10vh; left:110%; z-index:0; pointer-events:none;
+      background: linear-gradient(90deg, rgba(255,249,237,1), rgba(255,249,237,0));
+      opacity:0; transform: rotate(-20deg) translate3d(0,0,0);
+      filter: drop-shadow(0 0 10px rgba(251,191,36,.6));
+      mix-blend-mode: screen;
+      animation: shooting 28s linear infinite;
+    }
+    @keyframes shooting{
+      0%    { opacity:0; transform: rotate(-20deg) translate3d(0,0,0); top: 15vh; left: 120vw; }
+      0.25% { opacity:1; }
+      1%    { opacity:.25; transform: rotate(-20deg) translate3d(-140vw, 60vh, 0); }
+      1.2%  { opacity:0; }
+      100%  { opacity:0; transform: rotate(-20deg) translate3d(-140vw, 60vh, 0); }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Caesar Cipher Spells</h1>
+    <div class="small muted" id="tagline">Witness the magic of the human brain! Crack the code to win some points!</div>
+    </header>
+
+  <!-- Normal View -->
+  <section class="card" id="normalView">
+    <div class="row" style="justify-content:space-between">
+    </div>
+
+    <div class="grid grid-2" style="margin-top:8px">
+      <div>
+        <label for="ciphertext">Ciphertext</label>
+        <textarea id="ciphertext" readonly placeholder="Click Get challenge."></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="btnGetChallenge">Get challenge</button>
+          <button class="btn ghost" id="btnFreq">Frequency stats</button>
+          
+        </div>
+        <pre id="freqOut" class="mono small" style="white-space:pre-wrap"></pre>
+      </div>
+      <div>
+        <label for="plaintextOut">Plaintext (live, based on mapping)</label>
+        <textarea id="plaintextOut" readonly placeholder="Your mapping will transform ciphertext here"></textarea>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px; justify-content:space-between">
+      <strong>Character mapping</strong>
+      <span class="small muted">Change cells in the top row to a lowercase letter to map that cipher letter.</span>
+    </div>
+
+    <div class="mapping" id="mapGrid"></div>
+
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="btnResetMap">Reset mapping</button>
+    </div>
+  </section>
+
+  <!-- Admin View (hidden til unlocked) -->
+  <section class="card" id="adminView" style="display:none; margin-top:16px">
+    <div class="row" style="justify-content:space-between">
+      <div></div>
+      <div class="row">
+        <button class="btn ghost" id="btnHideAdmin" title="Close">Close</button>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:8px">
+      <div>
+        <label class="small muted">Dictionary (one ciphertext per line or JSON array)</label>
+        <textarea id="dictArea" placeholder="LINE 1 CIPHERTEXT
+LINE 2 CIPHERTEXT
+... or JSON: [\"...\",\"...\"]
+"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="btnLoadDict">Load dictionary</button>
+          <span id="dictNote" class="small muted"></span>
+        </div>
+      </div>
+      <div>
+        <label class="small muted">Challenge controls</label>
+        <div class="row">
+          <button class="btn" id="btnAdminGet">Pick random challenge</button>
+          <button class="btn" id="btnAdminApply">Use as current ciphertext</button>
+          
+        </div>
+        <textarea id="adminChallenge" placeholder="(preview will appear here)"></textarea>
+      </div>
+    </div>
+
+    <details style="margin-top:12px">
+      <summary>Advanced tools (word-based generator, tests)</summary>
+      <div class="grid grid-2" style="margin-top:8px">
+        <div class="card" style="background:transparent">
+          <label class="small muted">Isogram word → cipher alphabet</label>
+          <div class="row">
+            <input id="advWord" type="text" placeholder="ravenous" style="max-width:200px">
+            <label class="row small"><input type="checkbox" id="advReverse" checked> Reverse first</label>
+            <input id="advSeed" type="number" placeholder="seed" style="max-width:120px">
+            <button class="btn" id="advGen">Generate</button>
+          </div>
+          <pre id="advMap" class="mono small"></pre>
+        </div>
+        <div class="card" style="background:transparent">
+          <label class="small muted">Self-tests</label>
+          <button class="btn" id="runTests">Run tests</button>
+          <pre id="testOut" class="mono small" style="white-space:pre-wrap"></pre>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  
+</div>
+
+<script>
+// ---------- Core helpers ----------
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const alpha = 'abcdefghijklmnopqrstuvwxyz';
+
+function letterStats(text){
+  const counts = Object.fromEntries(ALPHA.split('').map(c=>[c,0]));
+  let total = 0; for(const ch of (text||'')){ const u = ch.toUpperCase(); if (u>= 'A' && u <= 'Z'){ counts[u]++; total++; } }
+  return { counts, total };
+}
+
+function renderCounts(obj){
+  const parts = ALPHA.split('').map(L => `${L}:${obj.counts[L]}`);
+  return `Total letters ${obj.total} — ` + parts.join('  ');
+}
+
+function decryptWithTwoLineMapping(ciphertext, topRow, bottomRow){
+  // topRow: user-edited plaintext mapping (uppercase = unknown; lowercase = chosen mapping)
+  // bottomRow: encrypted mapping; usually 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  const dec = new Map();
+  for(let i=0;i<26;i++){
+    const p = topRow[i];
+    const c = bottomRow[i];
+    if (p && p >= 'a' && p <= 'z') dec.set(c, p); // map cipher c -> plain p (lowercase)
+  }
+  let out = '';
+  for(const ch of (ciphertext||'')){
+    const u = ch.toUpperCase();
+    if (u >= 'A' && u <= 'Z'){
+      const sub = dec.get(u);
+      if (sub) { out += (ch === u) ? sub : sub.toUpperCase(); } else { out += ch; } // preserve case when possible
+    } else out += ch;
+  }
+  return out;
+}
+
+// ---------- Normal View ----------
+const els = {
+  ciphertext: document.getElementById('ciphertext'),
+  plaintextOut: document.getElementById('plaintextOut'),
+  btnGetChallenge: document.getElementById('btnGetChallenge'),
+  btnFreq: document.getElementById('btnFreq'),
+  freqOut: document.getElementById('freqOut'),
+  mapGrid: document.getElementById('mapGrid'),
+  btnResetMap: document.getElementById('btnResetMap'),
+  adminView: document.getElementById('adminView'),
+};
+
+let topRow = ALPHA.split(''); // user-editable; uppercase unknown
+let bottomRow = ALPHA.split(''); // fixed initially
+
+function renderGrid(){
+  const g = els.mapGrid; g.innerHTML = '';
+  for(let i=0;i<26;i++){
+    const cell = document.createElement('div'); cell.className = 'cell';
+    const inp = document.createElement('input'); inp.className = 'mapInput'; inp.maxLength = 1; inp.value = topRow[i]; inp.dataset.idx = String(i);
+    const lab = document.createElement('div'); lab.className = 'mapLabel mono small'; lab.textContent = bottomRow[i];
+    inp.addEventListener('input', (e)=>{
+      let v = (e.target.value||'').slice(0,1);
+      if (!v){ topRow[i] = ALPHA[i]; e.target.value = topRow[i]; } else {
+        // Allow letters only
+        if (!/[a-z]/i.test(v)){ e.target.value = topRow[i]; return; }
+        // Keep the user's case (uppercase means unknown/passthrough; lowercase means chosen mapping)
+        topRow[i] = v;
+      }
+      recalcPlaintext();
+    });
+    cell.appendChild(inp); cell.appendChild(lab); g.appendChild(cell);
+  }
+}
+
+function recalcPlaintext(){
+  els.plaintextOut.value = decryptWithTwoLineMapping(els.ciphertext.value, topRow, bottomRow);
+}
+
+function resetMapping(){ topRow = ALPHA.split(''); renderGrid(); recalcPlaintext(); }
+
+renderGrid();
+
+// Challenges list
+let CHALLENGES = [
+  { ciphertext:'VEMQ KAVE J NFZEFYPG ZDQJDH, XPFOQ F AVEZQDQZ, XQJU JEZ XQJDH,\nVIQD NJEH J RKJFEG JEZ MKDFVKT IVOKNQ VW WVDYVGGQE OVDQ\u2014\n    XPFOQ F EVZZQZ, EQJDOH EJAAFEY, TKZZQEOH GPQDQ MJNQ J GJAAFEY,\nJT VW TVNQ VEQ YQEGOH DJAAFEY, DJAAFEY JG NH MPJNBQD ZVVD.\n\u201C\u2019GFT TVNQ IFTFGVD,\u201D F NKGGQDQZ, \u201CGJAAFEY JG NH MPJNBQD ZVVD\u2014\n            VEOH GPFT JEZ EVGPFEY NVDQ.\u201D\n\n    JP, ZFTGFEMGOH F DQNQNBQD FG XJT FE GPQ BOQJU ZQMQNBQD;\nJEZ QJMP TQAJDJGQ ZHFEY QNBQD XDVKYPG FGT YPVTG KAVE GPQ WOVVD.\n    QJYQDOH F XFTPQZ GPQ NVDDVX;\u2014IJFEOH F PJZ TVKYPG GV BVDDVX\n    WDVN NH BVVUT TKDMQJTQ VW TVDDVX\u2014TVDDVX WVD GPQ OVTG OQEVDQ\u2014\nWVD GPQ DJDQ JEZ DJZFJEG NJFZQE XPVN GPQ JEYQOT EJNQ OQEVDQ\u2014\n            EJNQOQTT PQDQ WVD QIQDNVDQ.\n\n    JEZ GPQ TFOUQE, TJZ, KEMQDGJFE DKTGOFEY VW QJMP AKDAOQ MKDGJFE\nGPDFOOQZ NQ\u2014WFOOQZ NQ XFGP WJEGJTGFM GQDDVDT EQIQD WQOG BQWVDQ;\n    TV GPJG EVX, GV TGFOO GPQ BQJGFEY VW NH PQJDG, F TGVVZ DQAQJGFEY\n    \u201C\u2019GFT TVNQ IFTFGVD QEGDQJGFEY QEGDJEMQ JG NH MPJNBQD ZVVD\u2014\nTVNQ OJGQ IFTFGVD QEGDQJGFEY QEGDJEMQ JG NH MPJNBQD ZVVD;\u2014\n            GPFT FG FT JEZ EVGPFEY NVDQ.\u201D\n\n    ADQTQEGOH NH TVKO YDQX TGDVEYQD; PQTFGJGFEY GPQE EV OVEYQD,\n\u201CTFD,\u201D TJFZ F, \u201CVD NJZJN, GDKOH HVKD WVDYFIQEQTT F FNAOVDQ;\n    BKG GPQ WJMG FT F XJT EJAAFEY, JEZ TV YQEGOH HVK MJNQ DJAAFEY,\n    JEZ TV WJFEGOH HVK MJNQ GJAAFEY, GJAAFEY JG NH MPJNBQD ZVVD,\nGPJG F TMJDMQ XJT TKDQ F PQJDZ HVK\u201D\u2014PQDQ F VAQEQZ XFZQ GPQ ZVVD;\u2014\n            ZJDUEQTT GPQDQ JEZ EVGPFEY NVDQ.\n\n    ZQQA FEGV GPJG ZJDUEQTT AQQDFEY, OVEY F TGVVZ GPQDQ XVEZQDFEY, WQJDFEY,\nZVKBGFEY, ZDQJNFEY ZDQJNT EV NVDGJO QIQD ZJDQZ GV ZDQJN BQWVDQ;\n    BKG GPQ TFOQEMQ XJT KEBDVUQE, JEZ GPQ TGFOOEQTT YJIQ EV GVUQE,\n    JEZ GPQ VEOH XVDZ GPQDQ TAVUQE XJT GPQ XPFTAQDQZ XVDZ, \u201COQEVDQ?\u201D\nGPFT F XPFTAQDQZ, JEZ JE QMPV NKDNKDQZ BJMU GPQ XVDZ, \u201COQEVDQ!\u201D\u2014\n            NQDQOH GPFT JEZ EVGPFEY NVDQ.\n\n    BJMU FEGV GPQ MPJNBQD GKDEFEY, JOO NH TVKO XFGPFE NQ BKDEFEY,\nTVVE JYJFE F PQJDZ J GJAAFEY TVNQXPJG OVKZQD GPJE BQWVDQ.\n    \u201CTKDQOH,\u201D TJFZ F, \u201CTKDQOH GPJG FT TVNQGPFEY JG NH XFEZVX OJGGFMQ;\n      OQG NQ TQQ, GPQE, XPJG GPQDQJG FT, JEZ GPFT NHTGQDH QCAOVDQ\u2014\nOQG NH PQJDG BQ TGFOO J NVNQEG JEZ GPFT NHTGQDH QCAOVDQ;\u2014\n            \u2019GFT GPQ XFEZ JEZ EVGPFEY NVDQ!\u201D\n\n    VAQE PQDQ F WOKEY GPQ TPKGGQD, XPQE, XFGP NJEH J WOFDG JEZ WOKGGQD,\nFE GPQDQ TGQAAQZ J TGJGQOH DJIQE VW GPQ TJFEGOH ZJHT VW HVDQ;\n    EVG GPQ OQJTG VBQFTJEMQ NJZQ PQ; EVG J NFEKGQ TGVAAQZ VD TGJHQZ PQ;\n    BKG, XFGP NFQE VW OVDZ VD OJZH, AQDMPQZ JBVIQ NH MPJNBQD ZVVD\u2014\nAQDMPQZ KAVE J BKTG VW AJOOJT SKTG JBVIQ NH MPJNBQD ZVVD\u2014\n            AQDMPQZ, JEZ TJG, JEZ EVGPFEY NVDQ.\n\nGPQE GPFT QBVEH BFDZ BQYKFOFEY NH TJZ WJEMH FEGV TNFOFEY,\nBH GPQ YDJIQ JEZ TGQDE ZQMVDKN VW GPQ MVKEGQEJEMQ FG XVDQ,\n\u201CGPVKYP GPH MDQTG BQ TPVDE JEZ TPJIQE, GPVK,\u201D F TJFZ, \u201CJDG TKDQ EV MDJIQE,\nYPJTGOH YDFN JEZ JEMFQEG DJIQE XJEZQDFEY WDVN GPQ EFYPGOH TPVDQ\u2014\nGQOO NQ XPJG GPH OVDZOH EJNQ FT VE GPQ EFYPG\u2019T AOKGVEFJE TPVDQ!\u201D\n            RKVGP GPQ DJIQE \u201CEQIQDNVDQ.\u201D\n\n    NKMP F NJDIQOOQZ GPFT KEYJFEOH WVXO GV PQJD ZFTMVKDTQ TV AOJFEOH,\nGPVKYP FGT JETXQD OFGGOQ NQJEFEY\u2014OFGGOQ DQOQIJEMH BVDQ;\n    WVD XQ MJEEVG PQOA JYDQQFEY GPJG EV OFIFEY PKNJE BQFEY\n    QIQD HQG XJT BOQTTQZ XFGP TQQFEY BFDZ JBVIQ PFT MPJNBQD ZVVD\u2014\nBFDZ VD BQJTG KAVE GPQ TMKOAGKDQZ BKTG JBVIQ PFT MPJNBQD ZVVD,\n            XFGP TKMP EJNQ JT \u201CEQIQDNVDQ.\u201D\n\n    BKG GPQ DJIQE, TFGGFEY OVEQOH VE GPQ AOJMFZ BKTG, TAVUQ VEOH\nGPJG VEQ XVDZ, JT FW PFT TVKO FE GPJG VEQ XVDZ PQ ZFZ VKGAVKD.\n    EVGPFEY WJDGPQD GPQE PQ KGGQDQZ\u2014EVG J WQJGPQD GPQE PQ WOKGGQDQZ\u2014\n    GFOO F TMJDMQOH NVDQ GPJE NKGGQDQZ \u201CVGPQD WDFQEZT PJIQ WOVXE BQWVDQ\u2014\nVE GPQ NVDDVX PQ XFOO OQJIQ NQ, JT NH PVAQT PJIQ WOVXE BQWVDQ.\u201D\n            GPQE GPQ BFDZ TJFZ \u201CEQIQDNVDQ.\u201D\n\n    TGJDGOQZ JG GPQ TGFOOEQTT BDVUQE BH DQAOH TV JAGOH TAVUQE,\n\u201CZVKBGOQTT,\u201D TJFZ F, \u201CXPJG FG KGGQDT FT FGT VEOH TGVMU JEZ TGVDQ\n    MJKYPG WDVN TVNQ KEPJAAH NJTGQD XPVN KENQDMFWKO ZFTJTGQD\n    WVOOVXQZ WJTG JEZ WVOOVXQZ WJTGQD GFOO PFT TVEYT VEQ BKDZQE BVDQ\u2014\nGFOO GPQ ZFDYQT VW PFT PVAQ GPJG NQOJEMPVOH BKDZQE BVDQ\n            VW \u2018EQIQD\u2014EQIQDNVDQ\u2019.\u201D\n\n    BKG GPQ DJIQE TGFOO BQYKFOFEY JOO NH WJEMH FEGV TNFOFEY,\nTGDJFYPG F XPQQOQZ J MKTPFVEQZ TQJG FE WDVEG VW BFDZ, JEZ BKTG JEZ ZVVD;\n    GPQE, KAVE GPQ IQOIQG TFEUFEY, F BQGVVU NHTQOW GV OFEUFEY\n    WJEMH KEGV WJEMH, GPFEUFEY XPJG GPFT VNFEVKT BFDZ VW HVDQ\u2014\nXPJG GPFT YDFN, KEYJFEOH, YPJTGOH, YJKEG, JEZ VNFEVKT BFDZ VW HVDQ\n            NQJEG FE MDVJUFEY \u201CEQIQDNVDQ.\u201D\n\n    GPFT F TJG QEYJYQZ FE YKQTTFEY, BKG EV THOOJBOQ QCADQTTFEY\nGV GPQ WVXO XPVTQ WFQDH QHQT EVX BKDEQZ FEGV NH BVTVN\u2019T MVDQ;\n    GPFT JEZ NVDQ F TJG ZFIFEFEY, XFGP NH PQJZ JG QJTQ DQMOFEFEY\n    VE GPQ MKTPFVE\u2019T IQOIQG OFEFEY GPJG GPQ OJNA-OFYPG YOVJGQZ V\u2019QD,\nBKG XPVTQ IQOIQG-IFVOQG OFEFEY XFGP GPQ OJNA-OFYPG YOVJGFEY V\u2019QD,\n            TPQ TPJOO ADQTT, JP, EQIQDNVDQ!\n\n    GPQE, NQGPVKYPG, GPQ JFD YDQX ZQETQD, AQDWKNQZ WDVN JE KETQQE MQETQD\nTXKEY BH TQDJAPFN XPVTQ WVVG-WJOOT GFEUOQZ VE GPQ GKWGQZ WOVVD.\n    \u201CXDQGMP,\u201D F MDFQZ, \u201CGPH YVZ PJGP OQEG GPQQ\u2014BH GPQTQ JEYQOT PQ PJGP TQEG GPQQ\n    DQTAFGQ\u2014DQTAFGQ JEZ EQAQEGPQ WDVN GPH NQNVDFQT VW OQEVDQ;\nRKJWW, VP RKJWW GPFT UFEZ EQAQEGPQ JEZ WVDYQG GPFT OVTG OQEVDQ!\u201D\n            RKVGP GPQ DJIQE \u201CEQIQDNVDQ.\u201D\n\n    \u201CADVAPQG!\u201D TJFZ F, \u201CGPFEY VW QIFO!\u2014ADVAPQG TGFOO, FW BFDZ VD ZQIFO!\u2014\nXPQGPQD GQNAGQD TQEG, VD XPQGPQD GQNAQTG GVTTQZ GPQQ PQDQ JTPVDQ,\n    ZQTVOJGQ HQG JOO KEZJKEGQZ, VE GPFT ZQTQDG OJEZ QEMPJEGQZ\u2014\n    VE GPFT PVNQ BH PVDDVD PJKEGQZ\u2014GQOO NQ GDKOH, F FNAOVDQ\u2014\nFT GPQDQ\u2014FT GPQDQ BJON FE YFOQJZ?\u2014GQOO NQ\u2014GQOO NQ, F FNAOVDQ!\u201D\n            RKVGP GPQ DJIQE \u201CEQIQDNVDQ.\u201D\n\n    \u201CADVAPQG!\u201D TJFZ F, \u201CGPFEY VW QIFO!\u2014ADVAPQG TGFOO, FW BFDZ VD ZQIFO!\nBH GPJG PQJIQE GPJG BQEZT JBVIQ KT\u2014BH GPJG YVZ XQ BVGP JZVDQ\u2014\n    GQOO GPFT TVKO XFGP TVDDVX OJZQE FW, XFGPFE GPQ ZFTGJEG JFZQEE,\n    FG TPJOO MOJTA J TJFEGQZ NJFZQE XPVN GPQ JEYQOT EJNQ OQEVDQ\u2014\nMOJTA J DJDQ JEZ DJZFJEG NJFZQE XPVN GPQ JEYQOT EJNQ OQEVDQ.\u201D\n            RKVGP GPQ DJIQE \u201CEQIQDNVDQ.\u201D\n\n    \u201CBQ GPJG XVDZ VKD TFYE VW AJDGFEY, BFDZ VD WFQEZ!\u201D F TPDFQUQZ, KATGJDGFEY\u2014\n\u201CYQG GPQQ BJMU FEGV GPQ GQNAQTG JEZ GPQ EFYPG\u2019T AOKGVEFJE TPVDQ!\n    OQJIQ EV BOJMU AOKNQ JT J GVUQE VW GPJG OFQ GPH TVKO PJGP TAVUQE!\n    OQJIQ NH OVEQOFEQTT KEBDVUQE!\u2014RKFG GPQ BKTG JBVIQ NH ZVVD!\nGJUQ GPH BQJU WDVN VKG NH PQJDG, JEZ GJUQ GPH WVDN WDVN VWW NH ZVVD!\u201D\n            RKVGP GPQ DJIQE \u201CEQIQDNVDQ.\u201D\n\n    JEZ GPQ DJIQE, EQIQD WOFGGFEY, TGFOO FT TFGGFEY, TGFOO FT TFGGFEY\nVE GPQ AJOOFZ BKTG VW AJOOJT SKTG JBVIQ NH MPJNBQD ZVVD;\n    JEZ PFT QHQT PJIQ JOO GPQ TQQNFEY VW J ZQNVE\u2019T GPJG FT ZDQJNFEY,\n    JEZ GPQ OJNA-OFYPG V\u2019QD PFN TGDQJNFEY GPDVXT PFT TPJZVX VE GPQ WOVVD;\nJEZ NH TVKO WDVN VKG GPJG TPJZVX GPJG OFQT WOVJGFEY VE GPQ WOVVD\n            TPJOO BQ OFWGQZ\u2014EQIQDNVDQ!' },
+  { ciphertext: 'KETTEJYAW OA QOSBMUDOHQ YA OA DAAORQV NSQKQPBDSQ EK LONOA, O KODTB YC VYCPEZQSQV EA ORYWOSO REDABOYA, ZQSX PTECQ BE BMQ QNYPQABQS EK BMQ UDOHQ. EA BMQ CTENQC EK BMQ REDABOYA, BJE MYHQSC RQQB; O ROA AORQV EJOHY OAV O JEROA AORQV XECMYVO. BMQ KESRQS OCCDRQC BMOB BMQX OSQ FEBM MQSQ BE CQQ BMQ KODTB, JMYPM MOC PONBDSQV BMQ OBBQABYEA EK BMQ WTEFOT NSQCC. KETTEJYAW BMQ CEDAV EK ZEYPQC BE BMQ KODTB, BMQ BJE EK BMQR ROSZQT OB BMQ CBSOAWQ CYWMB FQKESQ BMQR: PEDABTQCC MDROA-CMONQV METQC YA O SEPH KOPQ QGNECQV FX BMQ QOSBMUDOHQ.\n\nCPYQABYCBC QGORYAYAW BMQ METQC OAAEDAPQ BMOB BMQSQ YC AE JOX BE KYAV EDB MEJ VQQN YABE BMQ REDABOYA BMQ METQC WE. BMQX POA, MEJQZQS, VQBQSRYAQ BMOB BMQ METQC OSQ AEB AOBDSOT OAV RDCB MOZQ FQQA VDW KSER BMQ YACYVQ EDB. BMQ OPPDRDTOBYEA EK CEYT EZQS BMQ PQABDSYQC QZQABDOTTX CQOTQV DN BMQ QABSOAPQC, FDB BMQX MOZQ AE JOX EK HAEJYAW JMX BMQ METQC JQSQ ROVQ ES JME JEDTV MOZQ BMQ BQPMAETEWX BE VE YB, QCNQPYOTTX CYAPQ BMQX ONNQOS BE FQ BMEDCOAVC EK XQOSC ETV.\n\nEJOHY YC VYCBSOPBQV KSER BMQ CNQPDTOBYEA JMQA MQ AEBYPQC XECMYVO TEEHYAW KES CERQBMYAW. CMQ QGNTOYAC BMOB CMQ PORQ FQPODCQ CMQ COJ CERQBMYAW EA BZ: O METQ BMOB CMQ CJQOSC JOC MQS QGOPB CYTMEDQBBQ. QZQS CYAPQ CMQ TOYV QXQC EA BMQ METQ, CMQ MOC MOV O CBSOAWQ KQQTYAW BMOB YB JOC RQOAB KES MQS BE QABQS. EJOHY YC CHQNBYPOT, FDB OAEBMQS ROA POTTQV AOHOWOHY EZQSMQOSC OAV COXC BMOB BMQ CORQ BMYAW MONNQAQV BE MYR. RECB EK BMQ NQENTQ JME MOZQ PERQ BE BMQ REDABOYA OSQ TEEHYAW KES BMQYS EJA METQC. AOHOWOHY SQZQOTC BMOB MQ MOC KYAOTTX KEDAV MYC EJA METQ, SQREZYAW MYC PTEBMQC OAV VYCONNQOSYAW YABE YB FQKESQ EJOHY POA CBEN MYR.\n\nBMQ CPYQABYCBC\' QUDYNRQAB POA KYAV AE BSOPQ EK AOHOWOHY. O SQCPDQ CUDOV YC VYCNOBPMQV, FDB YB MOC BE SQBSQOB OKBQS WQBBYAW AE RESQ BMOA KYZQ RQBQSC YACYVQ BMQ METQ. JMYTQ PORNYAW OB BMQ KODTB EZQSAYWMB, EJOHY MOC O AYWMBROSQ YA JMYPM MQ YC AOHOWOHY, BSONNQV VQQN YACYVQ BMQ REDABOYA OAV DAOFTQ BE REZQ FQPODCQ BMQ METQ MOC FQQA VQKESRQV FX BMQ QOSBMUDOHQ. JMQA EJOHY OJOHQC, AOHOWOHY CBYTT MOCA\'B FQQA KEDAV, FDB XECMYVO BQTTC MYR BMOB CMQ MOC KEDAV MQS EJA METQ OB BMQ KEEB EK BMQ REDABOYA. VQCNYBQ EJOHY\'C PEABYADQV CHQNBYPYCR, CMQ YACYCBC BMOB YB JOC ROVQ KES MQS BMEDCOAVC EK XQOSC OWE, OAV JMQA CMQ WEQC YACYVQ, CMQ JYTT FQ BSONNQV LDCB TYHQ AOHOWOHY.\n\nCDVVQATX, O PERREBYEA QSDNBC YA KSEAB EK O AQJC PSQJ SQNESBYAW EA AOHOWOHY\'C VYCONNQOSOAPQ: O XEDAW ROA MOC CPOTQV BMQ JOTT BE EAQ EK BMQ METQC. MQ CMEDBC "BMYC YC RX METQ! YB JOC ROVQ KES RQ!" OAV VYCONNQOSC YACYVQ. '},
+  { ciphertext: 'OFND! \u2014 MDFQUNK \u2014 QDFV, QDFV LFDZLYNSSV MDFQUNK R EZL GDDM ZML ZP; GNO WEV WRSS VUN KZV OEZO R ZP PZL? OED LRKDZKD EZL KEZFJDMDL PV KDMKDK \u2014 MUO LDKOFUVDL \u2014 MUO LNSSDL OEDP. ZGUQD ZSS WZK OED KDMKD UY EDZFRMH ZINOD. R EDZFL ZSS OERMHK RM OED EDZQDM ZML RM OED DZFOE. R EDZFL PZMV OERMHK RM EDSS. EUW, OEDM, ZP R PZL? EDZFCDM! ZML UGKDFQD EUW EDZSOERSV \u2014 EUW IZSPSV R IZM ODSS VUN OED WEUSD KOUFV.\n\nRO RK RPJUKKRGSD OU KZV EUW YRFKO OED RLDZ DMODFDL PV GFZRM; GNO UMID IUMIDRQDL, RO EZNMODL PD LZV ZML MRHEO. UGADIO OEDFD WZK MUMD. JZKKRUM OEDFD WZK MUMD. R SUQDL OED USL PZM. ED EZL MDQDF WFUMHDL PD. ED EZL MDQDF HRQDM PD RMKNSO. YUF ERK HUSL R EZL MU LDKRFD. R OERMC RO WZK ERK DVD! VDK, RO WZK OERK! UMD UY ERK DVDK FDKDPGSDL OEZO UY Z QNSONFD \u2014 Z JZSD GSND DVD, WROE Z YRSP UQDF RO. WEDMDQDF RO YDSS NJUM PD, PV GSUUL FZM IUSL; ZML KU GV LDHFDDK \u2014 QDFV HFZLNZSSV \u2014 R PZLD NJ PV PRML OU OZCD OED SRYD UY OED USL PZM, ZML OENK FRL PVKDSY UY OED DVD YUFDQDF.\n\nMUW OERK RK OED JURMO. VUN YZMIV PD PZL. PZLPDM CMUW MUOERMH. GNO VUN KEUNSL EZQD KDDM PD. VUN KEUNSL EZQD KDDM EUW WRKDSV R JFUIDDLDL \u2014 WROE WEZO IZNORUM \u2014 WROE WEZO YUFDKRHEO \u2014 WROE WEZO LRKKRPNSZORUM R WDMO OU WUFC! R WZK MDQDF CRMLDF OU OED USL PZM OEZM LNFRMH OED WEUSD WDDC GDYUFD R CRSSDL ERP. ZML DQDFV MRHEO, ZGUNO PRLMRHEO, R ONFMDL OED SZOIE UY ERK LUUF ZML UJDMDL RO \u2014 UE, KU HDMOSV! ZML OEDM, WEDM R EZL PZLD ZM UJDMRMH KNYYRIRDMO YUF PV EDZL, R JNO RM Z LZFC SZMODFM, ZSS ISUKDL, ISUKDL, KU OEZO MU SRHEO KEUMD UNO, ZML OEDM R OEFNKO RM PV EDZL. UE, VUN WUNSL EZQD SZNHEDL OU KDD EUW INMMRMHSV R OEFNKO RO RM! R PUQDL RO KSUWSV \u2014 QDFV, QDFV KSUWSV, KU OEZO R PRHEO MUO LRKONFG OED USL PZM\u2019K KSDDJ. RO OUUC PD ZM EUNF OU JSZID PV WEUSD EDZL WROERM OED UJDMRMH KU YZF OEZO R IUNSL KDD ERP ZK ED SZV NJUM ERK GDL. EZ! \u2014 WUNSL Z PZLPZM EZQD GDDM KU WRKD ZK OERK? ZML OEDM, WEDM PV EDZL WZK WDSS RM OED FUUP, R NMLRL OED SZMODFM IZNORUNKSV \u2014 UE, KU IZNORUNKSV \u2014 IZNORUNKSV (YUF OED ERMHDK IFDZCDL) \u2014 R NMLRL RO ANKO KU PNIE OEZO Z KRMHSD OERM FZV YDSS NJUM OED QNSONFD DVD. ZML OERK R LRL YUF KDQDM SUMH MRHEOK \u2014 DQDFV MRHEO ANKO ZO PRLMRHEO \u2014 GNO R YUNML OED DVD ZSWZVK ISUKDL; ZML KU RO WZK RPJUKKRGSD OU LU OED WUFC; YUF RO WZK MUO OED USL PZM WEU QDXDL PD, GNO ERK DQRS DVD. ZML DQDFV PUFMRMH, WEDM OED LZV GFUCD, R WDMO GUSLSV RMOU OED IEZPGDF, ZML KJUCD IUNFZHDUNKSV OU ERP, IZSSRMH ERP GV MZPD RM Z EDZFOV OUMD, ZML RMBNRFRMH EUW ED EZL JZKKDL OED MRHEO. KU VUN KDD ED WUNSL EZQD GDDM Z QDFV JFUYUNML USL PZM, RMLDDL, OU KNKJDIO OEZO DQDFV MRHEO, ANKO ZO OWDSQD, R SUUCDL RM NJUM ERP WERSD ED KSDJO.\n\nNJUM OED DRHEOE MRHEO R WZK PUFD OEZM NKNZSSV IZNORUNK RM UJDMRMH OED LUUF. Z WZOIE\u2019K PRMNOD EZML PUQDK PUFD BNRICSV OEZM LRL PRMD. MDQDF GDYUFD OEZO MRHEO EZL R YDSO OED DXODMO UY PV UWM JUWDFK \u2014 UY PV KZHZIROV. R IUNSL KIZFIDSV IUMOZRM PV YDDSRMHK UY OFRNPJE. OU OERMC OEZO OEDFD R WZK, UJDMRMH OED LUUF, SROOSD GV SROOSD, ZML ED MUO DQDM OU LFDZP UY PV KDIFDO LDDLK UF OEUNHEOK. R YZRFSV IENICSDL ZO OED RLDZ; ZML JDFEZJK ED EDZFL PD; YUF ED PUQDL UM OED GDL KNLLDMSV, ZK RY KOZFOSDL. MUW VUN PZV OERMC OEZO R LFDW GZIC \u2014 GNO MU. ERK FUUP WZK ZK GSZIC ZK JROIE WROE OED OERIC LZFCMDKK, (YUF OED KENOODFK WDFD ISUKD YZKODMDL, OEFUNHE YDZF UY FUGGDFK,) ZML KU R CMDW OEZO ED IUNSL MUO KDD OED UJDMRMH UY OED LUUF, ZML R CDJO JNKERMH RO UM KODZLRSV, KODZLRSV.\n\nR EZL PV EDZL RM, ZML WZK ZGUNO OU UJDM OED SZMODFM, WEDM PV OENPG KSRJJDL NJUM OED ORM YZKODMRMH, ZML OED USL PZM KJFZMH NJ RM OED GDL, IFVRMH UNO \u2014 \u201CWEU\u2019K OEDFD?\u201D'},
+  { ciphertext: 'QKB TRUQ TBEXYMOC QKYIF YI QKB WRECN, Y QKYIH, YU QKB YIJPYCYQV RM QKB KOTJI TYIN QR XREEBCJQB JCC YQU XRIQBIQU. WB CYZB RI J DCJXYN YUCJIN RM YFIREJIXB YI QKB TYNUQ RM PCJXH UBJU RM YIMYIYQV, JIN YQ WJU IRQ TBJIQ QKJQ WB UKROCN ZRVJFB MJE. QKB UXYBIXBU, BJXK UQEJYIYIF YI YQU RWI NYEBXQYRI, KJZB KYQKBEQR KJETBN OU CYQQCB; POQ URTB NJV QKB DYBXYIF QRFBQKBE RM NYUURXYJQBN HIRWCBNFB WYCC RDBI OD UOXK QBEEYMVYIF ZYUQJU RM EBJCYQV, JIN RM ROE MEYFKQMOC DRUYQYRI QKBEBYI, QKJQ WB UKJCC BYQKBE FR TJN MERT QKB EBZBCJQYRI RE MCBB MERT QKB NBJNCV CYFKQ YIQR QKB DBJXB JIN UJMBQV RM J IBW NJEH JFB.\nQKBRURDKYUQU KJZB FOBUUBN JQ QKB JWBURTB FEJINBOE RM QKB XRUTYX XVXCB WKBEBYI ROE WRECN JIN KOTJI EJXB MRET QEJIUYBIQ YIXYNBIQU. QKBV KJZB KYIQBN JQ UQEJIFB UOEZYZJCU YI QBETU WKYXK WROCN MEBBGB QKB PCRRN YM IRQ TJUHBN PV J PCJIN RDQYTYUT. POQ YQ YU IRQ MERT QKBT QKJQ QKBEB XJTB QKB UYIFCB FCYTDUB RM MREPYNNBI JBRIU WKYXK XKYCCU TB WKBI Y QKYIH RM YQ JIN TJNNBIU TB WKBI Y NEBJT RM YQ. QKJQ FCYTDUB, CYHB JCC NEBJN FCYTDUBU RM QEOQK, MCJUKBN ROQ MERT JI JXXYNBIQJC DYBXYIF QRFBQKBE RM UBDJEJQBN QKYIFU\u2014YI QKYU XJUB JI RCN IBWUDJDBE YQBT JIN QKB IRQBU RM J NBJN DERMBUURE. Y KRDB QKJQ IR RIB BCUB WYCC JXXRTDCYUK QKYU DYBXYIF ROQ; XBEQJYICV, YM Y CYZB, Y UKJCC IBZBE HIRWYIFCV UODDCV J CYIH YI UR KYNBROU J XKJYI. Y QKYIH QKJQ QKB DERMBUURE, QRR, YIQBINBN QR HBBD UYCBIQ EBFJENYIF QKB DJEQ KB HIBW, JIN QKJQ KB WROCN KJZB NBUQERVBN KYU IRQBU KJN IRQ UONNBI NBJQK UBYGBN KYT.\nTV HIRWCBNFB RM QKB QKYIF PBFJI YI QKB WYIQBE RM 1926\u201327 WYQK QKB NBJQK RM TV FEJIN-OIXCB FBREFB FJTTBCC JIFBCC, DERMBUURE BTBEYQOU RM UBTYQYX CJIFOJFBU YI PERWI OIYZBEUYQV, DERZYNBIXB, EKRNB YUCJIN. DERMBUURE JIFBCC WJU WYNBCV HIRWI JU JI JOQKREYQV RI JIXYBIQ YIUXEYDQYRIU, JIN KJN MEBLOBIQCV PBBI EBUREQBN QR PV QKB KBJNU RM DERTYIBIQ TOUBOTU; UR QKJQ KYU DJUUYIF JQ QKB JFB RM IYIBQV-QWR TJV PB EBXJCCBN PV TJIV. CRXJCCV, YIQBEBUQ WJU YIQBIUYMYBN PV QKB RPUXOEYQV RM QKB XJOUB RM NBJQK. QKB DERMBUURE KJN PBBI UQEYXHBI WKYCUQ EBQOEIYIF MERT QKB IBWDREQ PRJQ; MJCCYIF UONNBICV, JU WYQIBUUBU UJYN, JMQBE KJZYIF PBBI ARUQCBN PV J IJOQYXJC-CRRHYIF IBFER WKR KJN XRTB MERT RIB RM QKB LOBBE NJEH XROEQU RI QKB DEBXYDYQROU KYCCUYNB WKYXK MRETBN J UKREQ XOQ MERT QKB WJQBEMERIQ QR QKB NBXBJUBN\u2019U KRTB YI WYCCYJTU UQEBBQ. DKVUYXYJIU WBEB OIJPCB QR MYIN JIV ZYUYPCB NYURENBE, POQ XRIXCONBN JMQBE DBEDCBSBN NBPJQB QKJQ URTB RPUXOEB CBUYRI RM QKB KBJEQ, YINOXBN PV QKB PEYUH JUXBIQ RM UR UQBBD J KYCC PV UR BCNBECV J TJI, WJU EBUDRIUYPCB MRE QKB BIN. JQ QKB QYTB Y UJW IR EBJURI QR NYUUBIQ MERT QKYU NYXQOT, POQ CJQQBECV Y JT YIXCYIBN QR WRINBE\u2014JIN TREB QKJI WRINBE.\n JU TV FEJIN-OIXCB\u2019U KBYE JIN BSBXOQRE, MRE KB NYBN J XKYCNCBUU WYNRWBE, Y WJU BSDBXQBN QR FR RZBE KYU DJDBEU WYQK URTB QKREROFKIBUU; JIN MRE QKJQ DOEDRUB TRZBN KYU BIQYEB UBQ RM MYCBU JIN PRSBU QR TV LOJEQBEU YI PRUQRI. TOXK RM QKB TJQBEYJC WKYXK Y XREEBCJQBN WYCC PB CJQBE DOPCYUKBN PV QKB JTBEYXJI JEXKJBRCRFYXJC URXYBQV, POQ QKBEB WJU RIB PRS WKYXK Y MROIN BSXBBNYIFCV DOGGCYIF, JIN WKYXK Y MBCQ TOXK JZBEUB MERT UKBWYIF QR RQKBE BVBU. YQ KJN PBBI CRXHBN, JIN Y NYN IRQ MYIN QKB HBV QYCC YQ RXXOEEBN QR TB QR BSJTYIB QKB DBEURIJC EYIF WKYXK QKB DERMBUURE XJEEYBN JCWJVU YI KYU DRXHBQ. QKBI YINBBN Y UOXXBBNBN YI RDBIYIF YQ, POQ WKBI Y NYN UR UBBTBN RICV QR PB XRIMERIQBN PV J FEBJQBE JIN TREB XCRUBCV CRXHBN PJEEYBE. MRE WKJQ XROCN PB QKB TBJIYIF RM QKB LOBBE XCJV PJU-EBCYBM JIN QKB NYUARYIQBN ARQQYIFU, EJTPCYIFU, JIN XOQQYIFU WKYXK Y MROIN? KJN TV OIXCB, YI KYU CJQQBE VBJEU, PBXRTB XEBNOCROU RM QKB TRUQ UODBEMYXYJC YTDRUQOEBU? Y EBURCZBN QR UBJEXK ROQ QKB BXXBIQEYX UXOCDQRE EBUDRIUYPCB MRE QKYU JDDJEBIQ NYUQOEPJIXB RM JI RCN TJI\u2019U DBJXB RM TYIN'},
+  { ciphertext: 'WR SZD JAIAT AQ ARD AQ SZAID IEBKWAGI KAODI XZWKZ WRPDRS SZD DBISDUR\nIZAUD AQ SZD ZGPIAR, BS SZBS JUABP DCEBRIWAR AQ SZD UWODU PDRATWRBSDP\nJV SZD BRKWDRS PGSKZ RBOWFBSAUI SZD SBEEBR MDD, BRP XZDUD SZDV BHXBVI\nEUGPDRSHV IZAUSDRDP IBWH BRP WTEHAUDP SZD EUASDKSWAR AQ IS. RWKZAHBI\nXZDR SZDV KUAIIDP, SZDUD HWDI B ITBHH TBULDS SAXR AU UGUBH EAUS, XZWKZ\nJV IATD WI KBHHDP FUDDRIJGUFZ, JGS XZWKZ WI TAUD FDRDUBHHV BRP EUAEDUHV\nLRAXR JV SZD RBTD AQ SBUUV SAXR. SZWI RBTD XBI FWODR, XD BUD SAHP, WR\nQAUTDU PBVI, JV SZD FAAP ZAGIDXWODI AQ SZD BPYBKDRS KAGRSUV, QUAT SZD\nWRODSDUBSD EUAEDRIWSV AQ SZDWU ZGIJBRPI SA HWRFDU BJAGS SZD OWHHBFD\nSBODUR AR TBULDS PBVI. JD SZBS BI WS TBV, W PA RAS OAGKZ QAU SZD QBKS,\nJGS TDUDHV BPODUS SA WS, QAU SZD IBLD AQ JDWRF EUDKWID BRP BGSZDRSWK.\nRAS QBU QUAT SZWI OWHHBFD, EDUZBEI BJAGS SXA TWHDI, SZDUD WI B HWSSHD\nOBHHDV AU UBSZDU HBE AQ HBRP BTARF ZWFZ ZWHHI, XZWKZ WI ARD AQ SZD\nNGWDSDIS EHBKDI WR SZD XZAHD XAUHP. B ITBHH JUAAL FHWPDI SZUAGFZ WS,\nXWSZ YGIS TGUTGU DRAGFZ SA HGHH ARD SA UDEAID; BRP SZD AKKBIWARBH\nXZWISHD AQ B NGBWH AU SBEEWRF AQ B XAAPEDKLDU WI BHTAIS SZD ARHV IAGRP\nSZBS DODU JUDBLI WR GEAR SZD GRWQAUT SUBRNGWHHWSV.\n\nW UDKAHHDKS SZBS, XZDR B ISUWEHWRF, TV QWUIS DCEHAWS WR\nINGWUUDH-IZAASWRF XBI WR B FUAOD AQ SBHH XBHRGS-SUDDI SZBS IZBPDI ARD\nIWPD AQ SZD OBHHDV. W ZBP XBRPDUDP WRSA WS BS RAARSWTD, XZDR BHH RBSGUD\nWI EDKGHWBUHV NGWDS, BRP XBI ISBUSHDP JV SZD UABU AQ TV AXR FGR, BI WS\nJUALD SZD IBJJBSZ ISWHHRDII BUAGRP BRP XBI EUAHARFDP BRP UDODUJDUBSDP\nJV SZD BRFUV DKZADI. WQ DODU W IZAGHP XWIZ QAU B UDSUDBS XZWSZDU W TWFZS\nISDBH QUAT SZD XAUHP BRP WSI PWISUBKSWARI, BRP PUDBT NGWDSHV BXBV SZD\nUDTRBRS AQ B SUAGJHDP HWQD, W LRAX AQ RARD TAUD EUATWIWRF SZBR SZWI\nHWSSHD OBHHDV.\n\nQUAT SZD HWISHDII UDEAID AQ SZD EHBKD, BRP SZD EDKGHWBU KZBUBKSDU AQ WSI\nWRZBJWSBRSI, XZA BUD PDIKDRPBRSI QUAT SZD AUWFWRBH PGSKZ IDSSHDUI, SZWI\nIDNGDISDUDP FHDR ZBI HARF JDDR LRAXR JV SZD RBTD AQ IHDDEV ZAHHAX, BRP\nWSI UGISWK HBPI BUD KBHHDP SZD IHDDEV ZAHHAX JAVI SZUAGFZAGS BHH SZD\nRDWFZJAUWRF KAGRSUV. B PUAXIV, PUDBTV WRQHGDRKD IDDTI SA ZBRF AODU SZD\nHBRP, BRP SA EDUOBPD SZD ODUV BSTAIEZDUD. IATD IBV SZBS SZD EHBKD\nXBI JDXWSKZDP JV B ZWFZ FDUTBR PAKSAU, PGUWRF SZD DBUHV PBVI AQ SZD\nIDSSHDTDRS; ASZDUI, SZBS BR AHP WRPWBR KZWDQ, SZD EUAEZDS AU XWMBUP AQ\nZWI SUWJD, ZDHP ZWI EAXXAXI SZDUD JDQAUD SZD KAGRSUV XBI PWIKAODUDP JV\nTBISDU ZDRPUWKL ZGPIAR. KDUSBWR WS WI, SZD EHBKD ISWHH KARSWRGDI GRPDU\nSZD IXBV AQ IATD XWSKZWRF EAXDU, SZBS ZAHPI B IEDHH AODU SZD TWRPI AQ\nSZD FAAP EDAEHD, KBGIWRF SZDT SA XBHL WR B KARSWRGBH UDODUWD. SZDV BUD\nFWODR SA BHH LWRPI AQ TBUODHHAGI JDHWDQI, BUD IGJYDKS SA SUBRKDI BRP\nOWIWARI, BRP QUDNGDRSHV IDD ISUBRFD IWFZSI, BRP ZDBU TGIWK BRP OAWKDI WR\nSZD BWU. SZD XZAHD RDWFZJAUZAAP BJAGRPI XWSZ HAKBH SBHDI, ZBGRSDP IEASI,\nBRP SXWHWFZS IGEDUISWSWARI; ISBUI IZAAS BRP TDSDAUI FHBUD AQSDRDU BKUAII\nSZD OBHHDV SZBR WR BRV ASZDU EBUS AQ SZD KAGRSUV, BRP SZD RWFZSTBUD,\nXWSZ ZDU XZAHD RWRDQAHP, IDDTI SA TBLD WS SZD QBOAUWSD IKDRD AQ ZDU\nFBTJAHI.\n\nSZD PATWRBRS IEWUWS, ZAXDODU, SZBS ZBGRSI SZWI DRKZBRSDP UDFWAR, BRP\nIDDTI SA JD KATTBRPDU-WR-KZWDQ AQ BHH SZD EAXDUI AQ SZD BWU, WI SZD\nBEEBUWSWAR AQ B QWFGUD AR ZAUIDJBKL, XWSZAGS B ZDBP. WS WI IBWP JV IATD\nSA JD SZD FZAIS AQ B ZDIIWBR SUAAEDU, XZAID ZDBP ZBP JDDR KBUUWDP BXBV\nJV B KBRRAR-JBHH, WR IATD RBTDHDII JBSSHD PGUWRF SZD UDOAHGSWARBUV XBU,\nBRP XZA WI DODU BRP BRAR IDDR JV SZD KAGRSUV QAHL ZGUUVWRF BHARF WR\nSZD FHAAT AQ RWFZS, BI WQ AR SZD XWRFI AQ SZD XWRP. ZWI ZBGRSI BUD RAS\nKARQWRDP SA SZD OBHHDV, JGS DCSDRP BS SWTDI SA SZD BPYBKDRS UABPI, BRP\nDIEDKWBHHV SA SZD OWKWRWSV AQ B KZGUKZ BS RA FUDBS PWISBRKD. WRPDDP,\nKDUSBWR AQ SZD TAIS BGSZDRSWK ZWISAUWBRI AQ SZAID EBUSI, XZA ZBOD JDDR\nKBUDQGH WR KAHHDKSWRF BRP KAHHBSWRF SZD QHABSWRF QBKSI KARKDURWRF SZWI\nIEDKSUD, BHHDFD SZBS SZD JAPV AQ SZD SUAAEDU ZBOWRF JDDR JGUWDP WR SZD\nKZGUKZVBUP, SZD FZAIS UWPDI QAUSZ SA SZD IKDRD AQ JBSSHD WR RWFZSHV\nNGDIS AQ ZWI ZDBP, BRP SZBS SZD UGIZWRF IEDDP XWSZ XZWKZ ZD IATDSWTDI\nEBIIDI BHARF SZD ZAHHAX, HWLD B TWPRWFZS JHBIS, WI AXWRF SA ZWI JDWRF\nJDHBSDP, BRP WR B ZGUUV SA FDS JBKL SA SZD KZGUKZVBUP JDQAUD PBVJUDBL.'},
+  { ciphertext: 'YRK VAPM DRAFR QJW LZK LXJWY YJ NKK AN LU LFFJWUY JV YRK YZLEKBQ DRAFR XKVKPP L EZJWI JV VATK QJWYRN, AU ILZYAFWPLZ NLPPQ RLZBKNYQ LUB RKZ AUTLPAB XZJYRKZ, VZLUSPAU. AY AN LPP YRK MJZK YZLEAF AU YRLY YRKQ DKZK QJWUE. XWY, RLB YRKQ PATKB TKZQ, TKZQ PJUE PATKN, YRKQ FJWPB UJY RLTK KGIKFYKB UJZ DJWPB YRKQ RLTK DANRKB YJ NKK LN MWFR JV YRK MLB LUB MLFLXZK LN YRKQ DKZK YJ NKK YRLY BLQ. VJZ YRKM LU ABQPPAF NWMMKZ LVYKZUJJU BZATK XKFLMK L UAERYMLZK. YRK KTKUYN JV YRLY BLQ DKZK YJ PKLB YJ YRK BANFJTKZQ JV JUK JV YRK MJNY XAHLZZK FZAMKN AU YRK LUULPN JV LMKZAFLU RANYJZQ, YRK YKGLN FRLAU NLD MLNNLFZK.\n\nEZLTKZJXXAUE AU YKGLN AN YRAN RJWZ\'N YJI UKDN NYJZQ. LU AUVJZMLUY PKB JVVAFKZN JV YRK MWKZYJ FJWUYQ NRKZAVV\'N BKILZYMKUY YJ L FKMKYKZQ CWNY JWYNABK YRK NMLPP ZWZLP YKGLN FJMMWUAYQ JV UKDY KLZPQ YRAN MJZUAUE. JVVAFKZN YRKZK BANFJTKZKB DRLY LIIKLZKB YJ XK L EZANPQ DJZS JV LZY: YRK ZKMLAUN JV L XLBPQ BKFJMIJNKB FJZINK DAZKB YJ L PLZEK MJUWMKUY. L NKFJUB XJBQ DLN VJWUB AU L BAYFR UKLZ YRK IKZAMKYKZ JV YRK FKMKYKZQ. NWXNKOWKUY AUTKNYAELYAJU RLN ZKTKLPKB LY PKLNY L BJHKU KMIYQ FZQIYN, LUB AY\'N VKLZKB MJZK DAPP YWZU WI LN YRK IZJXK FJUYAUWKN. BKIWYAKN ZKIJZY YRLY AU NJMK AUNYLUFKN JUPQ ILZYN JV L FJZINK RLTK XKKU ZKMJTKB, YRK RKLB JZ AU NJMK FLNKN YRK KGYZKMAYAKN ZKMJTKB, YRK ZKMLAUBKZ JV YRK FJZINK PKVY AUYLFY. KTABKUFK AUBAFLYKN YRK ZJXXKZAKN RLTK JFFWZZKB JTKZ L IKZAJB JV YAMK. NRKZAVV CKN\xFAN MLPBJULBJ ZKVWNKB YJ EATK BKYLAPN AU YRK ERJWPANR FLNK, LUB NLAB JUPQ YRLY RK BAB RLTK KTABKUFK PAUSAUE YRK FZAMK YJ KPKMKUYN JWYNABK YRK NYLYK. LZKL ZKNABKUYN RLTK ZKIJZYKBPQ XKKU FJUTKZEAUE JU YRK FKMKYKZQ, VKLZAUE YRK ZKMLAUN JV ZKPLYATKN RLTK XKKU ZKMJTKB. UJ NWNIKFYN LZK AU FWNYJBQ LN YRK AUTKNYAELYAJU LY YRK NFKUK FJUYAUWKN.'},
+  { ciphertext: 'QYL ZAXKJ GKQOY MJPELOQ KW X 1999 XCLJKOXS MWBOYPAPHKOXA YPJJPJ FKAC GJKQQLS, NKJLOQLN, XSN LNKQLN ZB NXSKLA CBJKOR XSN LNDXJNP W\xE1SOYLV. PSL PF QYL CPWQ WDOOLWWFDA KSNLMLSNLSQ FKACW PF XAA QKCL, KQ KW X "FPDSN FPPQXHL" MWLDNP-NPODCLSQXJB KS GYKOY QYJLL WQDNLSQW (YLXQYLJ NPSXYDL, CKOYXLA O. GKAAKXCW, XSN EPWYDX ALPSXJN) YKRL KSQP QYL XMMXAXOYKXS CPDSQXKSW SLXJ ZDJRKQQWTKAAL, CXJBAXSN, QP WYPPQ X NPODCLSQXJB XZPDQ X APOXA CBQY RSPGS XW QYL ZAXKJ GKQOY.\n\nCBJKOR XSN W\xE1SOYLV OPSOLKTLN PF X FKOQKPSXA ALHLSN PF QYL ZAXKJ GKQOY KS 1993. QYLB NLTLAPMLN X 35-MXHL WOJLLSMAXB GKQY QYL NKXAPHDL QP ZL KCMJPTKWLN. X OXWQKSH OXAA XNTLJQKWLCLSQ PS ZXORWQXHL CXHXVKSL GXW MJLMXJLN ZB QYL NKJLOQPJW; NPSXYDL, GKAAKXCW, XSN ALPSXJN GLJL OXWQ. QYL FKAC LSQLJLN MJPNDOQKPS KS POQPZLJ 1997, GKQY QYL MJKSOKMXA MYPQPHJXMYB AXWQKSH LKHYQ NXBW. CPWQ PF QYL FKACKSH GXW NPSL PS QYL HJLLSGXB QJXKA XAPSH WLSLOX OJLLR KS CPSQHPCLJB OPDSQB, CXJBAXSN. XZPDQ 20 YPDJW PF FPPQXHL GXW WYPQ, GYKOY GXW LNKQLN NPGS QP 82 CKSDQLW. WYPQ PS XS PJKHKSXA ZDNHLQ PF $35,000\u2013$60,000, QYL FKAC YXN X FKSXA OPWQ PF $200,000\u2013$750,000 XFQLJ MPWQ-MJPNDOQKPS XSN CXJRLQKSH.\n\nGYLS QYL ZAXKJ GKQOY MJPELOQ MJLCKLJLN XQ QYL WDSNXSOL FKAC FLWQKTXA XQ CKNSKHYQ PS EXSDXJB 23, 1999, KQW MJPCPQKPSXA CXJRLQKSH OXCMXKHS AKWQLN QYL XOQPJW XW LKQYLJ "CKWWKSH" PJ "NLOLXWLN". NDL QP KQW WDOOLWWFDA WDSNXSOL JDS, XJQKWXS LSQLJQXKSCLSQ ZPDHYQ QYL FKAC\'W NKWQJKZDQKPS JKHYQW FPJ $1.1 CKAAKPS. QYL FKAC YXN X AKCKQLN JLALXWL PS EDAB 14 PF QYL WXCL BLXJ, ZLFPJL LIMXSNKSH QP X GKNLJ JLALXWL WQXJQKSH PS EDAB 30. GYKAL QYL FKAC JLOLKTLN OJKQKOXA XOOAXKC, XDNKLSOL JLOLMQKPS GXW MPAXJKVLN.\n\nQYL ZAXKJ GKQOY MJPELOQ GXW X WALLMLJ YKQ QYXQ HJPWWLN SLXJAB $250 CKAAKPS GPJANGKNL. KQ KW OPSWKWQLSQAB AKWQLN XW PSL PF QYL WOXJKLWQ CPTKLW PF XAA QKCL, XSN GXW JXSRLN QYL ZLWQ FPDSN FPPQXHL CPTKL PF XAA QKCL ZB LNKQPJW FJPC ZPQY KSNKLGKJL XSN LSQLJQXKSCLSQ GLLRAB. NLWMKQL QYL WDOOLWW, QYL QYJLL CXKS XOQPJW YXN JLMPJQLNAB AKTLN KS MPTLJQB. KS 2000, QYLB WDLN XJQKWXS LSQLJQXKSCLSQ OAXKCKSH DSFXKJ OPCMLSWXQKPS, LTLSQDXAAB JLXOYKSH X $300,000 WLQQALCLSQ. QYL ZAXKJ GKQOY MJPELOQ AXDSOYLN X CLNKX FJXSOYKWL, GYKOY KSOADNLW QGP WLUDLAW (ZPPR PF WYXNPGW XSN ZAXKJ GKQOY), SPTLAW, OPCKO ZPPRW, XSN TKNLP HXCLW. KQ JLTKTLN QYL FPDSN-FPPQXHL QLOYSKUDL XSN KSFADLSOLN WKCKAXJAB WDOOLWWFDA YPJJPJ FKACW WDOY XW MXJXSPJCXA XOQKTKQB (2007), JLO (2007) XSN OAPTLJFKLAN (2008). '},
+  { ciphertext: 'PO HRZ. ZAVYUUG, GBXUABC\n\nZP. JGPGRZKIRXM, CGF. 11PM, 17\u2014.\n\nDOI SYUU RGTOYFG PO MGAR PMAP BO CYZAZPGR MAZ AFFOHJABYGC PMG FOHHGBFGHGBP OW AB GBPGRJRYZG SMYFM DOI MAVG RGXARCGC SYPM ZIFM GVYU WORGKOCYBXZ. Y ARRYVGC MGRG DGZPGRCAD; ABC HD WYRZP PAZN YZ PO AZZIRG HD CGAR ZYZPGR OW HD SGUWARG, ABC YBFRGAZYBX FOBWYCGBFG YB PMG ZIFFGZZ OW HD IBCGRPANYBX.\n\nY AH AURGACD WAR BORPM OW UOBCOB; ABC AZ Y SAUN YB PMG ZPRGGPZ OW JGPGRZKIRXM, Y WGGU A FOUC BORPMGRB KRGGQG JUAD IJOB HD FMGGNZ, SMYFM KRAFGZ HD BGRVGZ, ABC WYUUZ HG SYPM CGUYXMP. CO DOI IBCGRZPABC PMYZ WGGUYBX? PMYZ KRGGQG, SMYFM MAZ PRAVGUUGC WROH PMG RGXYOBZ POSARCZ SMYFM Y AH ACVABFYBX, XYVGZ HG A WORGPAZPG OW PMOZG YFD FUYHGZ. YBZJYRYPGC KD PMYZ SYBC OW JROHYZG, HD CAD CRGAHZ KGFOHG HORG WGRVGBP ABC VYVYC. Y PRD YB VAYB PO KG JGRZIACGC PMAP PMG JOUG YZ PMG ZGAP OW WROZP ABC CGZOUAPYOB; YP GVGR JRGZGBPZ YPZGUW PO HD YHAXYBAPYOB AZ PMG RGXYOB OW KGAIPD ABC CGUYXMP. PMGRG, HARXARGP, PMG ZIB YZ WORGVGR VYZYKUG, YPZ KROAC CYZN TIZP ZNYRPYBX PMG MORYQOB, ABC CYWWIZYBX A JGRJGPIAU ZJUGBCOIR. PMGRG\u2014WOR SYPM DOIR UGAVG, HD ZYZPGR, Y SYUU JIP ZOHG PRIZP YB JRGFGCYBX BAVYXAPORZ\u2014PMGRG ZBOS ABC WROZP ARG KABYZMGC; ABC, ZAYUYBX OVGR A FAUH ZGA, SG HAD KG SAWPGC PO A UABC ZIRJAZZYBX YB SOBCGRZ ABC YB KGAIPD GVGRD RGXYOB MYPMGRPO CYZFOVGRGC OB PMG MAKYPAKUG XUOKG. YPZ JROCIFPYOBZ ABC WGAPIRGZ HAD KG SYPMOIP GEAHJUG, AZ PMG JMGBOHGBA OW PMG MGAVGBUD KOCYGZ IBCOIKPGCUD ARG YB PMOZG IBCYZFOVGRGC ZOUYPICGZ. SMAP HAD BOP KG GEJGFPGC YB A FOIBPRD OW GPGRBAU UYXMP? Y HAD PMGRG CYZFOVGR PMG SOBCROIZ JOSGR SMYFM APPRAFPZ PMG BGGCUG; ABC HAD RGXIUAPG A PMOIZABC FGUGZPYAU OKZGRVAPYOBZ PMAP RGLIYRG OBUD PMYZ VODAXG PO RGBCGR PMGYR ZGGHYBX GFFGBPRYFYPYGZ FOBZYZPGBP WOR GVGR. Y ZMAUU ZAPYAPG HD ARCGBP FIRYOZYPD SYPM PMG ZYXMP OW A JARP OW PMG SORUC BGVGR KGWORG VYZYPGC, ABC HAD PRGAC A UABC BGVGR KGWORG YHJRYBPGC KD PMG WOOP OW HAB. PMGZG ARG HD GBPYFGHGBPZ, ABC PMGD ARG ZIWWYFYGBP PO FOBLIGR AUU WGAR OW CABXGR OR CGAPM, ABC PO YBCIFG HG PO FOHHGBFG PMYZ UAKORYOIZ VODAXG SYPM PMG TOD A FMYUC WGGUZ SMGB MG GHKARNZ YB A UYPPUG KOAP, SYPM MYZ MOUYCAD HAPGZ, OB AB GEJGCYPYOB OW CYZFOVGRD IJ MYZ BAPYVG RYVGR. KIP, ZIJJOZYBX AUU PMGZG FOBTGFPIRGZ PO KG WAUZG, DOI FABBOP FOBPGZP PMG YBGZPYHAKUG KGBGWYP SMYFM Y ZMAUU FOBWGR OB AUU HABNYBC, PO PMG UAZP XGBGRAPYOB, KD CYZFOVGRYBX A JAZZAXG BGAR PMG JOUG PO PMOZG FOIBPRYGZ, PO RGAFM SMYFM AP JRGZGBP ZO HABD HOBPMZ ARG RGLIYZYPG; OR KD AZFGRPAYBYBX PMG ZGFRGP OW PMG HAXBGP, SMYFM, YW AP AUU JOZZYKUG, FAB OBUD KG GWWGFPGC KD AB IBCGRPANYBX ZIFM AZ HYBG.\n\nPMGZG RGWUGFPYOBZ MAVG CYZJGUUGC PMG AXYPAPYOB SYPM SMYFM Y KGXAB HD UGPPGR, ABC Y WGGU HD MGARP XUOS SYPM AB GBPMIZYAZH SMYFM GUGVAPGZ HG PO MGAVGB; WOR BOPMYBX FOBPRYKIPGZ ZO HIFM PO PRABLIYUUYZG PMG HYBC AZ A ZPGACD JIRJOZG\u2014 A JOYBP OB SMYFM PMG ZOIU HAD WYE YPZ YBPGUUGFPIAU GDG. PMYZ GEJGCYPYOB MAZ KGGB PMG WAVOIRYPG CRGAH OW HD GARUD DGARZ. Y MAVG RGAC SYPM ARCOIR PMG AFFOIBPZ OW PMG VARYOIZ VODAXGZ SMYFM MAVG KGGB HACG YB PMG JROZJGFP OW ARRYVYBX AP PMG BORPM JAFYWYF OFGAB PMROIXM PMG ZGAZ SMYFM ZIRROIBC PMG JOUG. DOI HAD RGHGHKGR PMAP A MYZPORD OW AUU PMG VODAXGZ HACG WOR JIRJOZGZ OW CYZFOVGRD FOHJOZGC PMG SMOUG OW OIR XOOC IBFUG PMOHAZ\'Z UYKRARD. HD GCIFAPYOB SAZ BGXUGFPGC, DGP Y SAZ JAZZYOBAPGUD WOBC OW RGACYBX. PMGZG VOUIHGZ SGRG HD ZPICD CAD ABC BYXMP, ABC HD WAHYUYARYPD SYPM PMGH YBFRGAZGC PMAP RGXRGP SMYFM Y MAC WGUP, AZ A FMYUC, OB UGARBYBX PMAP HD WAPMGR\'Z CDYBX YBTIBFPYOB MAC WORKYCCGB HD IBFUG PO AUUOS HG PO GHKARN YB A ZGAWARYBX UYWG. '},
+  { ciphertext: '3 LBH. ITKRUTRX. \u2014OCVR LZPTJQ BR 8:35 E. L, MP 1KR LBH, BUUTSTPG\nBR STCPPB CBUOH PCFR LMUPTPG; KQMZOA QBSC BUUTSCA BR 6:46, IZR\nRUBTP WBK BP QMZU OBRC. IZAB-ECKRQ KCCLK B WMPACUVZO EOBJC, VUML\nRQC GOTLEKC WQTJQ T GMR MV TR VUML RQC RUBTP BPA RQC OTRROC T JMZOA\nWBOY RQUMZGQ RQC KRUCCRK. T VCBUCA RM GM SCUH VBU VUML RQC KRBRTMP,\nBK WC QBA BUUTSCA OBRC BPA WMZOA KRBUR BK PCBU RQC JMUUCJR RTLC BK\nEMKKTIOC.\n\nRQC TLEUCKKTMP T QBA WBK RQBR WC WCUC OCBSTPG RQC WCKR BPA\nCPRCUTPG RQC CBKR; RQC LMKR WCKRCUP MV KEOCPATA IUTAGCK MSCU RQC\nABPZIC, WQTJQ TK QCUC MV PMIOC WTARQ BPA ACERQ, RMMY ZK BLMPG RQC\nRUBATRTMPK MV RZUYTKQ UZOC.\n\nWC OCVR TP EUCRRH GMMA RTLC, BPA JBLC BVRCU PTGQRVBOO RM\n\n. QCUC T KRMEECA VMU RQC PTGQR BR RQC QMRCO UMHBOC. T\nQBA VMU ATPPCU, MU UBRQCU KZEECU, B JQTJYCP AMPC ZE KMLC WBH WTRQ\nUCA ECEECU, WQTJQ WBK SCUH GMMA IZR RQTUKRH. (LCL. GCR UCJTEC VMU\nLTPB.) T BKYCA RQC WBTRCU, BPA QC KBTA TR WBK JBOOCA \u201CEBEUTYB\nQCPAO,\u201D BPA RQBR, BK TR WBK B PBRTMPBO ATKQ, T KQMZOA IC BIOC RM\nGCR TR BPHWQCUC BOMPG RQC JBUEBRQTBPK.\n\nT VMZPA LH KLBRRCUTPG MV GCULBP SCUH ZKCVZO QCUC, TPACCA, T\nAMP\u2019R YPMW QMW T KQMZOA IC BIOC RM GCR MP WTRQMZR TR.\n\nQBSTPG QBA KMLC RTLC BR LH ATKEMKBO WQCP TP OMPAMP, T QBA\nSTKTRCA RQC IUTRTKQ LZKCZL, BPA LBAC KCBUJQ BLMPG RQC IMMYK BPA\nLBEK TP RQC OTIUBUH UCGBUATPG RUBPKHOSBPTB; TR QBA KRUZJY LC RQBR\nKMLC VMUCYPMWOCAGC MV RQC JMZPRUH JMZOA QBUAOH VBTO RM QBSC KMLC\nTLEMURBPJC TP ACBOTPG WTRQ B PMIOCLBP MV RQBR JMZPRUH.\n\nT VTPA RQBR RQC ATKRUTJR QC PBLCA TK TP RQC CFRUCLC CBKR MV RQC\nJMZPRUH, DZKR MP RQC IMUACUK MV RQUCC KRBRCK, RUBPKHOSBPTB,\nLMOABSTB, BPA IZYMSTPB, TP RQC LTAKR MV RQC JBUEBRQTBP LMZPRBTPK;\nMPC MV RQC WTOACKR BPA OCBKR YPMWP EMURTMPK MV CZUMEC.\n\nT WBK PMR BIOC RM OTGQR MP BPH LBE MU WMUY GTSTPG RQC CFBJR\nOMJBOTRH MV RQC JBKROC AUBJZOB, BK RQCUC BUC PM LBEK MV RQTK\nJMZPRUH BK HCR RM JMLEBUC WTRQ MZU MWP MUAPBPJC KZUSCH LBEK; IZR T\nVMZPA RQBR ITKRUTRX, RQC EMKR RMWP PBLCA IH JMZPR AUBJZOB, TK B\nVBTUOH WCOO-YPMWP EOBJC. T KQBOO CPRCU QCUC KMLC MV LH PMRCK, BK\nRQCH LBH UCVUCKQ LH LCLMUH WQCP T RBOY MSCU LH RUBSCOK WTRQ\nLTPB.\n\nTP RQC EMEZOBRTMP MV RUBPKHOSBPTB RQCUC BUC VMZU ATKRTPJR\nPBRTMPBOTRTCK: KBFMPK TP RQC KMZRQ, BPA LTFCA WTRQ RQCL RQC\nWBOOBJQK, WQM BUC RQC ACKJCPABPRK MV RQC ABJTBPK; LBGHBUK TP RQC\nWCKR, BPA KXCYCOHK TP RQC CBKR BPA PMURQ. T BL GMTPG BLMPG RQC\nOBRRCU, WQM JOBTL RM IC ACKJCPACA VUML BRRTOB BPA RQC QZPK. RQTK\nLBH IC KM, VMU WQCP RQC LBGHBUK JMPNZCUCA RQC JMZPRUH TP RQC\nCOCSCPRQ JCPRZUH RQCH VMZPA RQC QZPK KCRROCA TP TR.'},
+];
+
+if (els.btnGetChallenge) els.btnGetChallenge.addEventListener('click', ()=>{
+  const c = CHALLENGES[Math.floor(Math.random()*CHALLENGES.length)];
+  els.ciphertext.value = c.ciphertext; recalcPlaintext();
+});
+
+if (els.btnFreq) els.btnFreq.addEventListener('click', ()=>{
+  // Compute stats and attempt admin unlock
+  const stats = letterStats(els.ciphertext.value); els.freqOut.textContent = renderCounts(stats);
+  adminTap();
+});
+
+if (els.btnResetMap) els.btnResetMap.addEventListener('click', resetMapping);
+
+// Keep plaintext in sync with manual edits of ciphertext (admin may paste)
+els.ciphertext.addEventListener('input', recalcPlaintext);
+
+// ---------- Admin unlock (press Frequency stats 25× within 4s) ----------
+const REQUIRED_TAPS = 25; const WINDOW_MS = 4000; let tapTimes = [];
+function adminTap(){
+  const now = Date.now();
+  tapTimes.push(now);
+  tapTimes = tapTimes.filter(t => now - t <= WINDOW_MS);
+  if (tapTimes.length >= REQUIRED_TAPS){ showAdmin(); }
+}
+function markOtherAction(){ tapTimes = []; }
+
+function showAdmin(){ if (!els.adminView) return; els.adminView.style.display = 'block'; }
+
+// ---------- Admin View wiring ----------
+const A = {
+  dictArea: document.getElementById('dictArea'),
+  btnLoadDict: document.getElementById('btnLoadDict'),
+  dictNote: document.getElementById('dictNote'),
+  btnAdminGet: document.getElementById('btnAdminGet'),
+  btnAdminApply: document.getElementById('btnAdminApply'),
+  adminChallenge: document.getElementById('adminChallenge'),
+  advWord: document.getElementById('advWord'),
+  advReverse: document.getElementById('advReverse'),
+  advSeed: document.getElementById('advSeed'),
+  advGen: document.getElementById('advGen'),
+  advMap: document.getElementById('advMap'),
+  testBtn: document.getElementById('runTests'),
+  testOut: document.getElementById('testOut'),
+  btnHideAdmin: document.getElementById('btnHideAdmin'),
+};
+
+if (A.btnLoadDict) A.btnLoadDict.addEventListener('click', ()=>{
+  markOtherAction();
+  const raw = (A.dictArea.value||'').trim(); if (!raw){ A.dictNote.textContent = 'Paste ciphertexts first.'; return; }
+  let list = [];
+  try{
+    if (raw.startsWith('[')){
+      const arr = JSON.parse(raw);
+      for (const item of arr){
+        if (typeof item === 'string') list.push({ id: 'u-'+(list.length+1), ciphertext: item });
+        else if (item && typeof item.ciphertext === 'string') list.push({ id: String(item.id || 'u-'+(list.length+1)), ciphertext: item.ciphertext });
+      }
+    } else {
+      list = raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map((t,i)=>({ id:'u-'+(i+1), ciphertext:t }));
+    }
+  } catch(e){ A.dictNote.textContent = 'Invalid JSON: '+e.message; return; }
+  if (!list.length){ A.dictNote.textContent = 'No ciphertexts found.'; return; }
+  CHALLENGES = list; A.dictNote.textContent = 'Loaded '+list.length+' item'+(list.length===1?'':'s')+'.';
+});
+
+if (A.btnAdminGet) A.btnAdminGet.addEventListener('click', ()=>{
+  markOtherAction();
+  if (!CHALLENGES.length){ A.dictNote.textContent = 'Load a dictionary first.'; return; }
+  const c = CHALLENGES[Math.floor(Math.random()*CHALLENGES.length)];
+  A.adminChallenge.value = c.ciphertext;
+});
+
+if (A.btnAdminApply) A.btnAdminApply.addEventListener('click', ()=>{
+  markOtherAction();
+  els.ciphertext.value = A.adminChallenge.value || ''; recalcPlaintext(); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// Word-based generator
+function isIsogram(s){ const t = (s||'').toLowerCase().replace(/[^a-z]/g,''); const seen = new Set(); for(const ch of t){ if(seen.has(ch)) return false; seen.add(ch);} return t.length>0; }
+function mulberry32(a){ return function(){ let t=a+=0x6D2B79F5; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; } }
+function rand01(){ if (window.crypto&&crypto.getRandomValues){ const arr = new Uint32Array(1); crypto.getRandomValues(arr); return arr[0]/0xFFFFFFFF;} return Math.random(); }
+function buildCipherAlphabet(word,{reverse=true,seed=null}={}){
+  const rng = (seed!==null && seed!=='' && !Number.isNaN(Number(seed))) ? mulberry32(Number(seed)>>>0) : rand01;
+  const baseRaw = (word||'').toLowerCase().replace(/[^a-z]/g,''); if(!baseRaw) throw new Error('Word must contain at least one letter.'); if(!isIsogram(baseRaw)) throw new Error('Word must be an isogram (no repeats).');
+  const base = reverse ? baseRaw.split('').reverse().join('') : baseRaw; const used = new Set(base); const remaining = [...alpha].filter(ch=>!used.has(ch)); const current = base.split('');
+  while(remaining.length){ const idx = Math.floor(rng()*remaining.length); const ch = remaining.splice(idx,1)[0]; if (rng()<0.5) current.unshift(ch); else current.push(ch); }
+  return current.join('');
+}
+
+if (A.advGen) A.advGen.addEventListener('click', ()=>{
+  try{ const cipher = buildCipherAlphabet(A.advWord.value,{reverse:A.advReverse.checked, seed:A.advSeed.value||null}); A.advMap.textContent = 'plaintext: '+alpha+'\ncipher:    '+cipher; }
+  catch(e){ A.advMap.textContent = 'Error: '+e.message; }
+});
+
+// ---------- Self tests ----------
+function runTests(){
+  const lines = [];
+  // 1) Mapping logic jar-style: only G->a set; decrypt 'GHOST' => 'aHOST' (lowercase for mapped)
+  let tTop = ALPHA.split(''); tTop[6] = 'a'; // G index
+  let tBottom = ALPHA.split('');
+  const out1 = decryptWithTwoLineMapping('GHOST', tTop, tBottom);
+  lines.push((out1 === 'aHOST' ? '✔' : '✘') + ' G→a mapping works: ' + out1);
+
+  // 2) Case preservation when ciphertext had uppercase letters
+  const out2 = decryptWithTwoLineMapping('Gg', tTop, tBottom);
+  lines.push((out2 === 'aA' ? '✔' : '✘') + ' preserves case: ' + out2);
+
+  // 3) Frequency totals
+  const f = letterStats('ABBA Cabbage');
+  const sum = Object.values(f.counts).reduce((a,b)=>a+b,0); lines.push((sum===f.total?'✔':'✘')+' freq sum matches total');
+
+  // 4) Cipher alphabet builder returns 26 unique letters
+  const ca = buildCipherAlphabet('ravenous',{reverse:true,seed:42}); const uniq = new Set(ca).size; lines.push((ca.length===26 && uniq===26?'✔':'✘')+' cipher alphabet length & uniqueness');
+
+  return lines.join('\n');
+}
+if (A.testBtn) A.testBtn.addEventListener('click', ()=>{ A.testOut.textContent = runTests(); });
+
+if (A.btnHideAdmin) A.btnHideAdmin.addEventListener('click', ()=>{ els.adminView.style.display = 'none'; markOtherAction(); });
+
+</script>
+</body>
+</html>
